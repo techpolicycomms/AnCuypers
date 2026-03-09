@@ -14,11 +14,27 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-x: hidden;
+  /* Prevent iOS tap flash */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native smooth scroll on iOS */
+html, body {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Minimum touch target size (WCAG 2.5.5) */
+button, a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 @keyframes fadeUp {

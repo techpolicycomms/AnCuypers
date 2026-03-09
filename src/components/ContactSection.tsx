@@ -23,73 +23,52 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-24 bg-[#F7F3EE]">
-      <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-start">
-        {/* Left info */}
+    <section id="contact" className="py-16 md:py-24 bg-[#F7F3EE]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+        {/* Info */}
         <div>
-          <p className="font-sans text-sm uppercase tracking-widest text-[#7C9A7E] mb-3">
-            Get in Touch
-          </p>
-          <h2 className="text-4xl font-serif text-[#2C2C2C] mb-6">
+          <p className="font-sans text-xs sm:text-sm uppercase tracking-widest text-[#7C9A7E] mb-3">Get in Touch</p>
+          <h2 className="text-3xl sm:text-4xl font-serif text-[#2C2C2C] mb-5">
             You don&rsquo;t have to figure it out alone.
           </h2>
-          <p className="font-sans text-[#5A5A5A] leading-relaxed mb-8">
+          <p className="font-sans text-[#5A5A5A] leading-relaxed mb-7 text-sm sm:text-base">
             Whether you&rsquo;re ready to book or just exploring, I&rsquo;m here. Send me a message
             and I&rsquo;ll get back to you within 48 hours.
           </p>
-
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-[#A8C5AA] rounded-full flex items-center justify-center flex-shrink-0">
-                📍
+            {[
+              { icon: "📍", title: "Location", body: "Servette – Genève, Switzerland" },
+              { icon: "🌐", title: "Remote sessions", body: "Available worldwide via secure video call" },
+              { icon: "💬", title: "Languages", body: "English · French · Dutch (Flemish)" },
+            ].map(({ icon, title, body }) => (
+              <div key={title} className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-[#A8C5AA] rounded-full flex items-center justify-center flex-shrink-0 text-base">{icon}</div>
+                <div>
+                  <p className="font-sans text-sm font-medium text-[#2C2C2C]">{title}</p>
+                  <p className="font-sans text-sm text-[#5A5A5A]">{body}</p>
+                </div>
               </div>
-              <div>
-                <p className="font-sans text-sm font-medium text-[#2C2C2C]">Location</p>
-                <p className="font-sans text-sm text-[#5A5A5A]">Servette – Genève, Switzerland</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-[#A8C5AA] rounded-full flex items-center justify-center flex-shrink-0">
-                🌐
-              </div>
-              <div>
-                <p className="font-sans text-sm font-medium text-[#2C2C2C]">Remote sessions</p>
-                <p className="font-sans text-sm text-[#5A5A5A]">Available worldwide via secure video call</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-[#A8C5AA] rounded-full flex items-center justify-center flex-shrink-0">
-                💬
-              </div>
-              <div>
-                <p className="font-sans text-sm font-medium text-[#2C2C2C]">Languages</p>
-                <p className="font-sans text-sm text-[#5A5A5A]">English · French · Dutch (Flemish)</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
         {/* Form */}
-        <div className="bg-white rounded-3xl p-8 shadow-sm">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm">
           {sent ? (
             <div className="text-center py-8">
               <span className="text-4xl block mb-4">🌿</span>
               <h3 className="font-serif text-2xl text-[#2C2C2C] mb-2">Thank you.</h3>
-              <p className="font-sans text-[#5A5A5A]">
-                I&rsquo;ll be in touch within 48 hours.
-              </p>
+              <p className="font-sans text-[#5A5A5A]">I&rsquo;ll be in touch within 48 hours.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {[
-                { key: "fullName", label: "Full Name", type: "text", required: true },
-                { key: "email", label: "Email Address", type: "email", required: true },
+                { key: "fullName", label: "Full Name *", type: "text", required: true },
+                { key: "email", label: "Email Address *", type: "email", required: true },
                 { key: "phone", label: "Phone Number", type: "tel", required: false },
               ].map(({ key, label, type, required }) => (
                 <div key={key}>
-                  <label className="block font-sans text-xs text-[#5A5A5A] mb-1.5">
-                    {label} {required && "*"}
-                  </label>
+                  <label className="block font-sans text-xs text-[#5A5A5A] mb-1.5">{label}</label>
                   <input
                     type={type}
                     required={required}
@@ -111,13 +90,11 @@ export default function ContactSection() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#7C9A7E] hover:bg-[#4E6E50] disabled:opacity-50 text-white font-sans px-8 py-4 rounded-full transition-colors text-sm"
+                className="w-full bg-[#7C9A7E] hover:bg-[#4E6E50] disabled:opacity-50 text-white font-sans px-8 py-4 rounded-full transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-[#4E6E50] focus:ring-offset-2"
               >
                 {loading ? "Sending…" : "Send Message"}
               </button>
-              <p className="font-sans text-xs text-center text-[#8B8279]">
-                Your message is confidential. I respond within 48 hours.
-              </p>
+              <p className="font-sans text-xs text-center text-[#8B8279]">Confidential. I respond within 48 hours.</p>
             </form>
           )}
         </div>
