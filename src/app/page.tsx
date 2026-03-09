@@ -7,8 +7,12 @@ import Services from "@/components/Services";
 import About from "@/components/About";
 import Approach from "@/components/Approach";
 import WhoIWorkWith from "@/components/WhoIWorkWith";
+import Testimonials from "@/components/Testimonials";
 import Pricing from "@/components/Pricing";
 import BookingSection from "@/components/BookingSection";
+import InstagramFeed from "@/components/InstagramFeed";
+import PodcastFeed from "@/components/PodcastFeed";
+import FAQ from "@/components/FAQ";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
@@ -22,8 +26,12 @@ export default function Home() {
       <About />
       <Approach />
       <WhoIWorkWith />
+      <Testimonials />
       <Pricing />
       <BookingSection />
+      <InstagramFeed />
+      <PodcastFeed />
+      <FAQ />
       <ContactSection />
       <Footer />
     </main>

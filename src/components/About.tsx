@@ -11,16 +11,13 @@ export default function About() {
       <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
         {/* Visual */}
         <div className="relative">
-          <div className="w-full max-w-md mx-auto lg:mx-0 aspect-square rounded-3xl bg-gradient-to-br from-[#E8F0E9] to-[#A8C5AA] flex items-center justify-center">
-            {/* Replace with <Image src="/an-cuypers.jpg" ... /> */}
-            <div className="text-center px-8">
-              <div className="w-20 h-20 rounded-full bg-[#7C9A7E] mx-auto mb-4 flex items-center justify-center text-3xl">
-                🌿
-              </div>
-              <p className="font-serif text-[#2C2C2C] italic text-sm">
-                Photo of An Cuypers
-              </p>
-            </div>
+          <div className="w-full max-w-md mx-auto lg:mx-0 aspect-square rounded-3xl overflow-hidden shadow-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/an-cuypers.jpg"
+              alt="An Cuypers, psychotherapist and counsellor in Geneva, seated in a warm indoor setting"
+              className="w-full h-full object-cover object-top"
+            />
           </div>
 
           {/* Credentials card */}
