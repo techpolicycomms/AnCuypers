@@ -3,40 +3,53 @@ export type LeadSource = 'website' | 'google_ads' | 'meta_ads' | 'referral' | 'o
 
 export interface Lead {
   id: string;
+  // ── Contact ────────────────────────────────────────────────────────
   firstName: string;
   lastName: string;
   email: string;
   phone?: string;
+  // ── Professional context ───────────────────────────────────────────
   company?: string;
   jobTitle?: string;
+  // ── Intake ────────────────────────────────────────────────────────
   budget?: 'full' | 'discounted' | 'package' | 'unsure';
   timeline?: string;
   challenge?: string;
   goals?: string;
+  // ── Session preferences ────────────────────────────────────────────
+  preferredLanguage?: 'en' | 'fr' | 'nl';
+  sessionFormat?: 'in-person' | 'remote' | 'either';
+  insuranceProvider?: string;
+  // ── CRM ────────────────────────────────────────────────────────────
   status: LeadStatus;
-  score: number; // 0–100 AI-generated fit score
+  score: number;           // 0–100 rule-based fit score
   source: LeadSource;
+  adminNotes?: string;     // An's private notes on the lead
+  // ── Attribution ───────────────────────────────────────────────────
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
-  adClickId?: string; // gclid / fbclid
+  adClickId?: string;      // gclid (Google) or fbclid (Meta)
+  // ── Automation ────────────────────────────────────────────────────
   aiQualificationNotes?: string;
   suggestedBookingSlot?: string;
-  insuranceProvider?: string;
-  preferredLanguage?: 'en' | 'fr' | 'nl';
-  sessionFormat?: 'in-person' | 'remote' | 'either';
-  createdAt: string;
-  updatedAt: string;
+  bookedSlotId?: string;   // FK to BookingSlot.id
+  // ── Timestamps ────────────────────────────────────────────────────
+  createdAt: string;       // ISO 8601
+  updatedAt: string;       // ISO 8601
 }
 
 export interface BookingSlot {
   id: string;
-  date: string;
-  time: string;
-  duration: number; // minutes (15 = discovery call, 50 = full session)
+  date: string;            // YYYY-MM-DD
+  time: string;            // HH:MM (CET)
+  duration: number;        // minutes: 15 = discovery, 50 = full session
   available: boolean;
   leadId?: string;
+  leadName?: string;       // denormalised for quick display in admin
+  leadEmail?: string;
   type: 'discovery' | 'consultation' | 'follow-up';
+  bookedAt?: string;       // ISO 8601 — when the booking was made
 }
 
 export interface Campaign {
@@ -44,13 +57,13 @@ export interface Campaign {
   name: string;
   platform: 'google' | 'meta';
   status: 'active' | 'paused' | 'ended';
-  budget: number;
-  spent: number;
+  budget: number;          // CHF
+  spent: number;           // CHF
   impressions: number;
   clicks: number;
   conversions: number;
   leads: number;
-  startDate: string;
+  startDate: string;       // YYYY-MM-DD
   endDate?: string;
 }
 

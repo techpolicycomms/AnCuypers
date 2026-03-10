@@ -5,78 +5,58 @@ import { qualifyLead, addToMailchimp } from "@/lib/qualify";
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const {
-    firstName,
-    lastName,
-    email,
-    phone,
-    challenge,
-    language,
-    format,
-    insurance,
-    slotId,
-    utmSource,
-    utmMedium,
-    utmCampaign,
-    adClickId,
+    firstName, lastName, email, phone,
+    challenge, language, format, insurance,
+    slotId, utmSource, utmMedium, utmCampaign, adClickId,
   } = body;
 
-  if (!firstName || !email || !slotId) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-  }
+  // ── Validate ──────────────────────────────────────────────────────────
+  if (!firstName?.trim()) return NextResponse.json({ error: "First name is required" }, { status: 400 });
+  if (!email?.trim())     return NextResponse.json({ error: "Email is required" },      { status: 400 });
+  if (!slotId)            return NextResponse.json({ error: "No slot selected" },       { status: 400 });
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRe.test(email)) return NextResponse.json({ error: "Invalid email format" }, { status: 400 });
 
-  // 1. Rule-based intake qualification (no API key required)
+  // ── Qualify ───────────────────────────────────────────────────────────
   const { score, status, notes: aiNotes, welcomeMessage: aiMessage } = qualifyLead(
     `${challenge || ""} ${firstName} ${lastName}`
   );
 
-  // 2. Determine source from UTM
+  // ── Source detection ──────────────────────────────────────────────────
   const source =
-    utmMedium === "cpc" && utmSource === "google"
-      ? "google_ads"
-      : (utmMedium === "paid" || utmMedium === "social") && utmSource === "facebook"
-      ? "meta_ads"
-      : utmSource === "referral"
-      ? "referral"
-      : "website";
+    utmMedium === "cpc"                                         ? "google_ads"
+    : (utmMedium === "paid" || utmMedium === "social") && utmSource === "facebook" ? "meta_ads"
+    : utmSource === "referral"                                  ? "referral"
+    :                                                             "website";
 
-  // 3. Save lead
-  db.leads.create({
-    firstName,
-    lastName,
-    email,
-    phone,
-    challenge,
-    status,
-    score,
-    source,
-    utmSource,
-    utmMedium,
-    utmCampaign,
-    adClickId,
-    aiQualificationNotes: aiNotes,
-    preferredLanguage: language,
-    sessionFormat: format,
-    insuranceProvider: insurance,
-    timeline: "Immediate",
-  });
+  // ── Save lead — create() returns the persisted record with its id ─────
+  let newLead;
+  try {
+    newLead = db.leads.create({
+      firstName, lastName, email,
+      phone:             phone     || undefined,
+      challenge:         challenge || undefined,
+      status, score, source,
+      utmSource, utmMedium, utmCampaign, adClickId,
+      aiQualificationNotes: aiNotes,
+      preferredLanguage: language,
+      sessionFormat:     format,
+      insuranceProvider: insurance || undefined,
+      timeline: "Immediate",
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Validation failed";
+    return NextResponse.json({ error: msg }, { status: 400 });
+  }
 
-  // 4. Book the slot
-  const allLeads = db.leads.getAll();
-  const newLead = allLeads[0];
-  db.bookings.book(slotId, newLead.id);
+  // ── Book slot using the returned lead object — no race condition ───────
+  const booked = db.bookings.book(slotId, newLead);
+  if (booked) {
+    db.leads.update(newLead.id, { bookedSlotId: slotId });
+  }
 
-  // 5. Add to Mailchimp audience + trigger automation (requires MAILCHIMP_API_KEY env var)
-  await addToMailchimp({ email, firstName, lastName, score, source, language });
-
-  // 6. (Optional) Send confirmation email via Resend:
-  // import { Resend } from 'resend';
-  // const resend = new Resend(process.env.RESEND_API_KEY);
-  // await resend.emails.send({
-  //   from: 'An Cuypers <hello@ancuypers.com>',
-  //   to: email,
-  //   subject: 'Your session is confirmed',
-  //   html: `<p>Hi ${firstName}, ...</p>`,
-  // });
+  // ── Mailchimp fire-and-forget ─────────────────────────────────────────
+  addToMailchimp({ email, firstName, lastName, score, source, language }).catch(() => {});
 
   return NextResponse.json({ success: true, aiMessage, score });
 }

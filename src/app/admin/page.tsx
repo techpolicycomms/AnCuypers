@@ -22,23 +22,131 @@ const sourceIcons: Record<string, string> = {
   organic: "🌱",
 };
 
+function LoginForm({ onSuccess }: { onSuccess: () => void }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError("");
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    setSubmitting(false);
+    if (res.ok) {
+      onSuccess();
+    } else {
+      setError("Invalid username or password.");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F7F3EE] flex items-center justify-center px-5">
+      <div className="w-full max-w-sm bg-white rounded-3xl shadow-lg p-8">
+        <div className="text-center mb-8">
+          <p className="font-serif text-2xl text-[#2C2C2C]">An Cuypers</p>
+          <p className="text-sm text-[#8B8279] mt-1">Admin Dashboard</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs text-[#8B8279] mb-1.5 font-sans">Username</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full border border-[#E0D8CE] rounded-xl px-4 py-3 text-sm font-sans text-[#2C2C2C] focus:outline-none focus:ring-2 focus:ring-[#7C9A7E]"
+              placeholder="an cuypers"
+              required
+              autoFocus
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-[#8B8279] mb-1.5 font-sans">Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full border border-[#E0D8CE] rounded-xl px-4 py-3 text-sm font-sans text-[#2C2C2C] focus:outline-none focus:ring-2 focus:ring-[#7C9A7E]"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+          {error && (
+            <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>
+          )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full bg-[#7C9A7E] hover:bg-[#4E6E50] text-white font-sans py-3 rounded-xl text-sm transition-colors disabled:opacity-60"
+          >
+            {submitting ? "Signing in…" : "Sign In"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null); // null = checking
   const [tab, setTab] = useState<Tab>("overview");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const loadData = () => {
+    setLoading(true);
     Promise.all([
       fetch("/api/leads").then((r) => r.json()),
       fetch("/api/campaigns").then((r) => r.json()),
     ]).then(([l, c]) => {
-      setLeads(l);
-      setCampaigns(c);
+      setLeads(Array.isArray(l) ? l : []);
+      setCampaigns(Array.isArray(c) ? c : []);
       setLoading(false);
     });
+  };
+
+  useEffect(() => {
+    fetch("/api/admin/verify").then((r) => {
+      if (r.ok) {
+        setAuthenticated(true);
+        loadData();
+      } else {
+        setAuthenticated(false);
+        setLoading(false);
+      }
+    });
   }, []);
+
+  const handleLoginSuccess = () => {
+    setAuthenticated(true);
+    loadData();
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setAuthenticated(false);
+    setLeads([]);
+    setCampaigns([]);
+  };
+
+  if (authenticated === null) {
+    return (
+      <div className="min-h-screen bg-[#F7F3EE] flex items-center justify-center">
+        <p className="font-sans text-[#5A5A5A]">Checking session…</p>
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return <LoginForm onSuccess={handleLoginSuccess} />;
+  }
 
   const updateStatus = async (id: string, status: Lead["status"]) => {
     const updated = await fetch("/api/leads", {
@@ -68,6 +176,7 @@ export default function AdminPage() {
     );
   }
 
+
   return (
     <div className="min-h-screen bg-[#F7F3EE] font-sans">
       {/* Header */}
@@ -76,9 +185,17 @@ export default function AdminPage() {
           <span className="font-serif text-lg">An Cuypers</span>
           <span className="text-[#7C9A7E] text-sm">Admin</span>
         </div>
-        <a href="/" className="text-sm text-[#A0A0A0] hover:text-white transition-colors">
-          ← View Website
-        </a>
+        <div className="flex items-center gap-4">
+          <a href="/" className="text-sm text-[#A0A0A0] hover:text-white transition-colors">
+            ← View Website
+          </a>
+          <button
+            onClick={handleLogout}
+            className="text-sm text-[#A0A0A0] hover:text-white transition-colors border border-[#4C4C4C] hover:border-[#7C9A7E] px-3 py-1.5 rounded-lg"
+          >
+            Sign Out
+          </button>
+        </div>
       </header>
 
       {/* Tab bar */}
