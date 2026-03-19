@@ -15,10 +15,14 @@ import PodcastFeed from "@/components/PodcastFeed";
 import FAQ from "@/components/FAQ";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import StickyBookingCTA from "@/components/StickyBookingCTA";
+import CookieBanner from "@/components/CookieBanner";
 
 export default function Home() {
   return (
     <main>
+      <StickyBookingCTA />
+      <CookieBanner />
       <Nav />
       <UrgencyBanner />
       <Hero />
